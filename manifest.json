@@ -1,0 +1,21 @@
+{
+  "name": "Test Pro",
+  "short_name": "TestPro",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#f3f6fb",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "description": "Приложение для тренировки и подготовки к экзаменам"
+}
