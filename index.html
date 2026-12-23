@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Test Pro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#090d18">
+    <meta name="color-scheme" content="dark light">
+    <link rel="icon" href="icon-192.png" sizes="192x192">
+    <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+    <!-- Yandex.Metrika -->
+    <script type="text/javascript">
+        (function(m,e,t,r,i,k,a){
+            m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+            m[i].l=1*new Date();
+            for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+            k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+        })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=106902013', 'ym');
+        ym(106902013, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+    </script>
+    <noscript><div><img src="https://mc.yandex.ru/watch/106902013" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+
+    <div class="container">
+        <div id="currentTestLabel" class="currentTest"></div>
+
+        <div class="card" id="testSelector">
+            <h3>📚 Мои тесты</h3>
+            <div id="testList"></div>
+            <button id="loadNewBtn" data-action="showFileInput" data-action-event="click">➕ Загрузить новый тест</button>
+            <button id="openCustomBuilderBtn" class="customBuilderOpenBtn" data-action="openCustomBuilder" data-action-event="click">🧩 Конструктор сборного теста</button>
+            <input type="file" id="file" style="display: none;" accept=".txt,.docx,.pdf" multiple>
+        </div>
+
+        <div class="card customBuilderCard" id="customBuilderCard" style="display:none;">
+            <div class="section-heading"><h3>🧩 Конструктор сборного теста</h3><button type="button" class="small-action" data-action="closeCustomBuilder" data-action-event="click">Закрыть</button></div>
+            <p class="customBuilderIntro">Выбери один или несколько тестов, отметь нужные разделы и укажи, сколько случайных вопросов включить в подборку.</p>
+            <label class="customFieldLabel">Название набора
+                <input type="text" id="customPresetName" placeholder="Например, Итоговое повторение" maxlength="80">
+            </label>
+            <label class="customFieldLabel">Подбор по тепловой карте ошибок
+                <select id="customHeatmapFilter">
+                    <option value="all">Все вопросы из выбранных источников</option>
+                    <option value="nonGreen">Все не зелёные — жёлтые и красные</option>
+                    <option value="yellow">Только жёлтые</option>
+                    <option value="red">Только красные</option>
+                    <option value="green">Только зелёные</option>
+                </select>
+                <small class="customFilterHint">Цвет определяется так же, как в тепловой карте каждого исходного теста.</small>
+            </label>
+            <div class="customFieldLabel">Тесты и разделы</div>
+            <div id="customSourceTests" class="customSourceTests"></div>
+            <div id="customPoolInfo" class="customPoolInfo">Выбери источники вопросов.</div>
+            <label class="customFieldLabel">Количество вопросов
+                <input type="number" id="customQuestionCount" min="1" step="1" value="20">
+            </label>
+            <div class="customBuilderActions">
+                <button type="button" data-action="saveCustomPreset" data-action-event="click" data-action-args="[false]">Сохранить набор</button>
+                <button type="button" class="customBuildStartBtn" data-action="saveCustomPreset" data-action-event="click" data-action-args="[true]">Сохранить и начать</button>
+            </div>
+            <div class="customPresetsHeading">Мои сборные тесты и статистика</div>
+            <div id="customPresetList" class="customPresetList"></div>
+        </div>
+
+        <div class="panel" id="settingsPanel" style="display: none;">
+            <div class="controls" id="mainControls">
+                <label>Количество:
+                    <input type="number" id="count" min="1">
+                </label>
+                <label>Диапазон:
+                    <input type="text" id="range" placeholder="например 24-36">
+                </label>
+                <button data-action="start" data-action-event="click">Старт</button>
+                <button id="randomBtn" data-action="toggleRandom" data-action-event="click">Random</button>
+                <button data-action="mistakesMode" data-action-event="click">Ошибки</button>
+                <button id="favoritesBtn" data-action="favoritesMode" data-action-event="click">⭐ Избранное</button>
+                <button data-action="reviewAll" data-action-event="click">Просмотр теста</button>
+                <button id="mistakeStatsBtn" data-action="reviewMistakeStats" data-action-event="click">📊 Статистика ошибок</button>
+                <button data-action="showAnalytics" data-action-event="click">📈 Аналитика обучения</button>
+                <button data-action="reviewDueQuestions" data-action-event="click">🗓 Повторить по расписанию</button>
+                <button id="heatmapBtn" data-action="showHeatmap" data-action-event="click">🌡 Тепловая карта</button>
+                <button id="editTestBtn" data-action="editTest" data-action-event="click">✏️ Редактировать тест</button>
+                <button id="themeBtn" data-action="toggleThemeMenu" data-action-event="click">🎨 Тема</button>
+            </div>
+            <div id="sectionSelector" class="section-selector" style="display:none;"></div>
+            <input type="text" id="questionSearch" placeholder="🔍 Поиск вопроса..." style="display:none;">
+            <div id="timer"></div>
+        </div>
+
+        <!-- Селектор темы (изначально скрыт) -->
+        <div class="card" id="themeSelector" style="display: none;">
+            <h3>Выбери тему</h3>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                <div class="theme-option" data-action="setTheme" data-action-event="click" data-action-args='[&quot;purple&quot;]'>🟣 Тёмная фиолетовая</div>
+                <div class="theme-option" data-action="setTheme" data-action-event="click" data-action-args='[&quot;night-study&quot;]'>🌙 Ночная учёба</div>
+                <div class="theme-option" data-action="setTheme" data-action-event="click" data-action-args='[&quot;light&quot;]'>☀️ Светлая</div>
+                <div class="theme-option" data-action="setTheme" data-action-event="click" data-action-args='[&quot;adaptive&quot;]'>🌓 Как в системе</div>
+                <div class="theme-option" data-action="setTheme" data-action-event="click" data-action-args='[&quot;dachshund&quot;]'>🌭 Такса</div>
+                <div class="theme-option" data-action="setTheme" data-action-event="click" data-action-args='[&quot;forest&quot;]'>🌲 Лес</div>
+                <div class="theme-option" data-action="setTheme" data-action-event="click" data-action-args='[&quot;space&quot;]'>🚀 Космос</div>
+                <div class="theme-option" data-action="setTheme" data-action-event="click" data-action-args='[&quot;retro&quot;]'>📟 Ретро</div>
+            </div>
+            <button data-action="toggleThemeMenu" data-action-event="click" style="margin-top: 10px;">Закрыть</button>
+        </div>
+
+        <div id="progress"><div id="bar"></div></div>
+        <div id="qcount"></div>
+        <div id="app"></div>
+        <button id="nextBtn" data-action="next" data-action-event="click">Следующий</button>
+
+        <canvas id="chart" height="120"></canvas>
+
+        <div class="card app-status" id="appStatus" aria-live="polite">
+            <span><span id="connectionStatus">● Проверяем подключение…</span><span id="dueReminder"></span></span>
+            <div class="backup-actions"><button type="button" class="small-action" data-action="exportBackup" data-action-event="click">Экспорт резервной копии</button><button type="button" class="small-action" data-action="importBackup" data-action-event="click">Восстановить из копии</button><input type="file" id="backupFile" accept=".json,application/json" hidden></div>
+        </div>
+        <div class="card" id="analyticsCard" style="display:none;">
+            <div class="section-heading"><h3>📈 Аналитика обучения</h3><button class="small-action" data-action="hideAnalytics" data-action-event="click">Закрыть</button></div>
+            <div id="analyticsContent"></div>
+        </div>
+        <!-- Блок профиля -->
+        <div class="card" id="profileCard">
+            <h3>🏆 Профиль</h3>
+            <div id="profileInfo"></div>
+            <div id="achievementsList"></div>
+        </div>
+
+        <!-- Ежедневные задания -->
+        <div class="card" id="dailyGoalsCard" style="display:none;">
+            <h3>🎯 Ежедневные задания</h3>
+            <div id="dailyGoalsList"></div>
+        </div>
+
+        <div class="card">
+            <h3>Статистика попыток</h3>
+            <div id="statsList"></div>
+            <button data-action="clearStats" data-action-event="click">Очистить историю</button>
+            <button data-action="clearAllData" data-action-event="click" style="background:#ff4757; margin-top:8px;">🗑 Сбросить все данные</button>
+        </div>
+    </div>
+
+    <nav class="mobile-tabbar" aria-label="Основная навигация">
+        <a href="#testSelector" class="tabbar-item" aria-label="Библиотека">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M8 7h8M8 11h8"/></svg><span>Тесты</span>
+        </a>
+        <a href="#settingsPanel" class="tabbar-item" aria-label="Практика">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.64 5.64l2.12 2.12m8.48 8.48 2.12 2.12m0-12.72-2.12 2.12m-8.48 8.48-2.12 2.12"/><circle cx="12" cy="12" r="5"/></svg><span>Практика</span>
+        </a>
+        <a href="#app" class="tabbar-item" aria-label="Вопросы">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a2 2 0 0 1 2 2v14l-7-4-7 4V6a2 2 0 0 1 2-2z"/><path d="M9 8h6M9 11h6"/></svg><span>Вопросы</span>
+        </a>
+        <a href="#profileCard" class="tabbar-item" aria-label="Профиль">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span>Профиль</span>
+        </a>
+    </nav>
+
+    <!-- Модальное окно -->
+    <div id="modal-overlay" style="display:none;">
+        <div id="modal-box">
+            <p id="modal-message"></p>
+            <div id="modal-extra"></div>
+            <div id="modal-buttons">
+                <button id="modal-ok">OK</button>
+                <button id="modal-cancel" style="display:none;">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.bundle.js"></script>
+</body>
+</html>
